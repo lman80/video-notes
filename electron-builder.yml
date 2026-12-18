@@ -18,6 +18,11 @@ asarUnpack:
 electronLanguages:
   - en-US
 
+fileAssociations:
+  - ext: [mp4, m4v, mov, webm]
+    name: Video
+    role: Viewer
+
 mac:
   category: public.app-category.video
   target:

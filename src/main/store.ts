@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import type { IpcMain } from 'electron'
-import { join } from 'path'
+import { basename, dirname, join } from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'fs'
 
 /**
@@ -55,10 +55,58 @@ function writeDB(data: Partial<DB>): boolean {
   try {
     writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf-8')
     renameSync(tmp, file)
+    writeSidecars(payload)
     return true
   } catch (err) {
     console.error('Failed to write DB:', err)
     return false
+  }
+}
+
+interface SidecarVideo {
+  id: string
+  path: string
+  name?: string
+  duration?: number
+}
+interface SidecarNote {
+  videoId: string
+  time: number
+  thumb?: string
+  [key: string]: unknown
+}
+
+const lastSidecar = new Map<string, string>()
+
+/**
+ * Keep a "<video file>.notes.json" next to every video that has notes, so the
+ * notes travel with the video and an editor (person or agent) can read them
+ * the moment they're saved. Thumbnails are left out to keep the file small.
+ */
+function writeSidecars(db: DB): void {
+  const videos = db.videos as SidecarVideo[]
+  const notes = db.notes as SidecarNote[]
+  for (const v of videos) {
+    if (!v?.path || !existsSync(dirname(v.path))) continue
+    const mine = notes
+      .filter((n) => n.videoId === v.id)
+      .sort((a, b) => a.time - b.time)
+      .map(({ thumb: _thumb, ...rest }) => rest)
+    const target = `${v.path}.notes.json`
+    if (mine.length === 0 && !existsSync(target)) continue
+    const body = JSON.stringify(
+      { video: v.name ?? basename(v.path), path: v.path, duration: v.duration, notes: mine },
+      null,
+      2
+    )
+    if (lastSidecar.get(target) === body) continue
+    try {
+      writeFileSync(`${target}.tmp`, body, 'utf-8')
+      renameSync(`${target}.tmp`, target)
+      lastSidecar.set(target, body)
+    } catch (err) {
+      console.error('Failed to write notes next to video:', err)
+    }
   }
 }
 

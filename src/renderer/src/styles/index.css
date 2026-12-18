@@ -1,21 +1,22 @@
 :root {
-  --bg: #0c0d11;
-  --bg-2: #0f1118;
-  --panel: #14161e;
-  --panel-2: #191c26;
-  --elev: #222634;
-  --elev-hover: #2a2f3f;
-  --border: #2a2f3c;
-  --border-soft: #1d212b;
-  --text: #e8eaf0;
-  --text-dim: #9aa1b0;
-  --text-faint: #686f7e;
-  --accent: #4f8cff;
-  --accent-hover: #6ea0ff;
+  --bg: #09090c;
+  --bg-2: #0d0e12;
+  --panel: #111217;
+  --panel-2: #16171e;
+  --elev: #1d1f27;
+  --elev-hover: #262935;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --text: #eceef3;
+  --text-dim: #a0a5b2;
+  --text-faint: #6b7080;
+  --accent: #5b8def;
+  --accent-hover: #7aa3f5;
+  --accent-soft: rgba(91, 141, 239, 0.16);
   --danger: #ff5d5d;
-  --radius: 11px;
-  --radius-sm: 7px;
-  --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -31,9 +32,10 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
   font-size: 14px;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   overflow: hidden;
@@ -80,7 +82,7 @@ a {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
 .btn:hover {
   background: var(--elev-hover);
@@ -90,12 +92,13 @@ a {
 }
 .btn-primary {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 4px 14px rgba(91, 141, 239, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .btn-primary:hover {
   background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: transparent;
 }
 .btn-ghost {
   background: transparent;
@@ -108,17 +111,20 @@ a {
 }
 
 .ctl-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border: none;
   background: transparent;
   color: var(--text-dim);
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   cursor: pointer;
   font-size: 15px;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, transform 0.08s;
+}
+.ctl-btn:active {
+  transform: scale(0.94);
 }
 .ctl-btn:hover {
   background: var(--elev);
@@ -461,6 +467,7 @@ kbd {
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-soft);
   min-height: 52px;
+  background: linear-gradient(to bottom, var(--panel), var(--bg));
 }
 .player-title {
   flex: 1;
@@ -469,7 +476,8 @@ kbd {
 }
 .player-name {
   font-size: 13px;
-  color: var(--text-dim);
+  font-weight: 500;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -538,9 +546,9 @@ kbd {
 
 /* ---------- Controls ---------- */
 .controls {
-  background: var(--panel);
+  background: linear-gradient(to bottom, var(--panel), var(--bg-2));
   border-top: 1px solid var(--border-soft);
-  padding-bottom: 6px;
+  padding: 4px 0 6px;
 }
 .waveform-row {
   display: flex;
@@ -552,11 +560,13 @@ kbd {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: 34px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
   cursor: text;
   touch-action: none;
+  overflow: hidden;
 }
 .waveform canvas {
   width: 100%;
@@ -577,22 +587,26 @@ kbd {
   align-items: center;
   gap: 1px;
   flex-shrink: 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
 }
 .wave-tool {
   min-width: 26px;
-  height: 26px;
+  height: 24px;
   padding: 0 6px;
   border: none;
   background: transparent;
   color: var(--text-dim);
-  border-radius: 6px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   transition: background 0.12s, color 0.12s;
 }
 .wave-tool:hover:not(:disabled) {
-  background: var(--elev);
+  background: var(--elev-hover);
   color: var(--text);
 }
 .wave-tool:disabled {
@@ -601,7 +615,7 @@ kbd {
 }
 .wave-tool.zoom-level {
   font-size: 11px;
-  min-width: 42px;
+  min-width: 44px;
 }
 .notes-empty-actions {
   display: flex;
@@ -609,51 +623,78 @@ kbd {
   margin: 8px 0 12px;
 }
 .scrubber {
-  padding: 12px 18px 8px;
+  padding: 14px 18px 10px;
   cursor: pointer;
+  touch-action: none;
 }
 .scrubber-track {
   position: relative;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  transition: height 0.12s;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  transition: height 0.15s ease;
 }
 .scrubber:hover .scrubber-track {
   height: 8px;
+}
+.scrubber-buffered {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.scrubber-window {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  min-width: 3px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(91, 141, 239, 0.5);
+  pointer-events: none;
 }
 .scrubber-fill {
   position: absolute;
   left: 0;
   top: 0;
   height: 100%;
-  background: var(--accent);
-  border-radius: 3px;
+  background: linear-gradient(to right, #4b7be0, var(--accent-hover));
+  border-radius: 999px;
+  pointer-events: none;
 }
 .scrubber-head {
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(0.75);
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 4px rgba(91, 141, 239, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
   pointer-events: none;
+  transition: transform 0.15s ease;
+}
+.scrubber:hover .scrubber-head {
+  transform: translate(-50%, -50%) scale(1);
 }
 .scrubber-hover {
   position: absolute;
   bottom: 18px;
   transform: translateX(-50%);
-  background: var(--elev);
+  background: rgba(20, 21, 28, 0.92);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 3px 8px;
+  border-radius: 7px;
   font-size: 11px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   pointer-events: none;
   white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 .marker {
   position: absolute;
@@ -693,17 +734,23 @@ kbd {
 .ctl-play {
   width: 44px;
   height: 44px;
-  background: var(--accent);
-  color: #fff;
+  background: #fff;
+  color: #0b0c10;
   border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 .ctl-play:hover {
-  background: var(--accent-hover);
-  color: #fff;
+  background: #e6e9f0;
+  color: #0b0c10;
 }
 .time-readout {
   margin-left: 10px;
-  font-size: 13px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+  font-size: 12.5px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-dim);
   white-space: nowrap;
@@ -726,11 +773,12 @@ kbd {
   cursor: pointer;
 }
 .rate-select {
-  background: var(--elev);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-soft);
   color: var(--text);
-  border-radius: var(--radius-sm);
-  padding: 7px 8px;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   cursor: pointer;
 }
@@ -739,6 +787,8 @@ kbd {
   align-items: center;
   gap: 6px;
   margin-left: 4px;
+  border-radius: 999px;
+  padding: 8px 16px;
 }
 
 /* ---------- Composer ---------- */

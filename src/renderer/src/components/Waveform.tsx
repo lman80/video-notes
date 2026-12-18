@@ -83,7 +83,7 @@ export function Waveform(props: Props): JSX.Element {
         const idx = Math.min(peaks.length - 1, Math.max(0, Math.floor((t / duration) * peaks.length)))
         const amp = peaks[idx]
         const barH = Math.max(0.5, amp * (h * 0.46))
-        ctx.fillStyle = x <= playedX ? ac : 'rgba(255,255,255,0.22)'
+        ctx.fillStyle = x <= playedX ? ac : 'rgba(255,255,255,0.2)'
         ctx.fillRect(x, mid - barH, 1, barH * 2)
       }
     } else {
@@ -142,15 +142,19 @@ export function Waveform(props: Props): JSX.Element {
     const onWheel = (e: WheelEvent): void => {
       const p = latest.current
       if (p.duration <= 0) return
-      e.preventDefault()
       const b = el.getBoundingClientRect()
       const frac = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width))
       const focal = p.viewStart + frac * p.viewLen
-      if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const zoomed = p.viewLen < p.duration - 0.01
+      // Only a pinch (or ⌘/ctrl + scroll) zooms, so ordinary trackpad scrolling
+      // can't zoom the timeline by accident. Sideways swipes pan once zoomed in.
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        p.onZoomAt(focal, e.deltaY)
+      } else if (zoomed && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+        e.preventDefault()
         const d = e.deltaX || e.deltaY
         p.onPan((d / b.width) * p.viewLen)
-      } else {
-        p.onZoomAt(focal, e.deltaY)
       }
     }
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -209,7 +213,7 @@ export function Waveform(props: Props): JSX.Element {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      title="Tap to seek · drag to add an audio note · scroll to zoom, shift-scroll to pan"
+      title="Click to jump · drag to add an audio note · pinch to zoom, swipe sideways to pan"
     >
       <canvas ref={canvasRef} />
       {loading && <span className="waveform-hint">Analyzing audio…</span>}

@@ -65,6 +65,7 @@ export function Player(): JSX.Element {
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [buffered, setBuffered] = useState<[number, number][]>([])
   const [volume, setVolume] = useState(1)
   const [muted, setMuted] = useState(false)
   const [rate, setRate] = useState(1)
@@ -168,6 +169,7 @@ export function Player(): JSX.Element {
   useEffect(() => {
     setZoom(1)
     setViewStart(0)
+    setBuffered([])
   }, [videoId])
 
   const zoomAt = useCallback((focalTime: number, deltaY: number) => {
@@ -252,8 +254,9 @@ export function Player(): JSX.Element {
           const len = dur / z
           const vs = viewStartRef.current
           const t = v.currentTime
-          if (t < vs + len * 0.08 || t > vs + len * 0.92) {
-            const ns = Math.max(0, Math.min(dur - len, t - len / 2))
+          if (t < vs || t > vs + len * 0.96) {
+            // Turn the page instead of keeping the playhead pinned in the middle.
+            const ns = Math.max(0, Math.min(dur - len, t - len * 0.04))
             viewStartRef.current = ns
             setViewStart(ns)
           }
@@ -685,6 +688,13 @@ export function Player(): JSX.Element {
                     setCurrentTime(video.lastTime)
                   }
                 }}
+                onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
+                onProgress={(e) => {
+                  const b = e.currentTarget.buffered
+                  const r: [number, number][] = []
+                  for (let i = 0; i < b.length; i++) r.push([b.start(i), b.end(i)])
+                  setBuffered(r)
+                }}
                 onError={() => setVideoError(true)}
                 onPlay={() => setPlaying(true)}
                 onPause={() => {
@@ -736,6 +746,7 @@ export function Player(): JSX.Element {
           viewStart={viewStartClamped}
           viewLen={viewLen}
           zoom={zoom}
+          buffered={buffered}
           waveformCollapsed={waveformCollapsed}
           onTogglePlay={togglePlay}
           onSeek={seek}

@@ -71,6 +71,14 @@ const api = {
   /** Pick and read a notes package/file. Returns its text, or null. */
   importNotesFile: (): Promise<string | null> => ipcRenderer.invoke('share:import'),
 
+  /** Videos opened from outside the app (Finder, Dock, command line). */
+  onOpenPaths: (cb: (paths: string[]) => void): (() => void) => {
+    const handler = (_e: unknown, paths: string[]): void => cb(paths)
+    ipcRenderer.on('open-paths', handler)
+    ipcRenderer.send('open-paths:ready')
+    return () => ipcRenderer.removeListener('open-paths', handler)
+  },
+
   platform: process.platform
 }
 

@@ -307,6 +307,42 @@ function createWindow(): void {
   }
 }
 
+/**
+ * Videos handed to the app from outside: Finder "Open With", dropping on the
+ * Dock icon, `open -a "Video Notes" file.mp4`, or a path on the command line.
+ * Queued until the window is ready, then sent to the UI to open.
+ */
+const pendingOpen: string[] = []
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|ogv)$/i
+
+function deliverOpenPaths(): void {
+  const win = BrowserWindow.getAllWindows()[0]
+  if (!win || win.webContents.isLoading() || pendingOpen.length === 0) return
+  win.webContents.send('open-paths', pendingOpen.splice(0))
+  if (win.isMinimized()) win.restore()
+  win.focus()
+}
+
+function queueOpen(paths: string[]): void {
+  pendingOpen.push(...paths.filter((p) => VIDEO_EXT.test(p) && existsSync(p)))
+  if (app.isReady() && BrowserWindow.getAllWindows().length === 0) createWindow()
+  deliverOpenPaths()
+}
+
+app.on('open-file', (event, path) => {
+  event.preventDefault()
+  queueOpen([path])
+})
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', (_e, argv) => queueOpen(argv.slice(1)))
+  queueOpen(process.argv.slice(1))
+}
+
+ipcMain.on('open-paths:ready', () => deliverOpenPaths())
+
 app.whenReady().then(() => {
   registerMediaProtocol()
   registerIpcHandlers()

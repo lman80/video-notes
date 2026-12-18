@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Note } from '../types'
 import { formatClock } from '../lib/format'
 import { Waveform } from './Waveform'
@@ -28,6 +28,7 @@ interface Props {
   viewStart: number
   viewLen: number
   zoom: number
+  buffered: [number, number][]
   waveformCollapsed: boolean
   onTogglePlay: () => void
   onSeek: (t: number) => void
@@ -65,6 +66,7 @@ export function Controls(props: Props): JSX.Element {
     viewStart,
     viewLen,
     zoom,
+    buffered,
     waveformCollapsed,
     onTogglePlay,
     onSeek,
@@ -93,9 +95,12 @@ export function Controls(props: Props): JSX.Element {
   const audioNotes = useMemo(() => notes.filter((n) => n.kind === 'audio'), [notes])
   const zoomed = zoom > 1.001
 
-  const len = viewLen > 0 ? viewLen : duration
-  const start = viewLen > 0 ? viewStart : 0
-  const pct = len > 0 ? Math.min(100, Math.max(0, ((currentTime - start) / len) * 100)) : 0
+  // The play bar always shows the whole video. Zoom only changes the waveform above it.
+  const len = duration
+  const start = 0
+  const pct = len > 0 ? Math.min(100, Math.max(0, (currentTime / len) * 100)) : 0
+  const wlen = viewLen > 0 ? viewLen : duration
+  const wstart = viewLen > 0 ? viewStart : 0
 
   const seekToClientX = (clientX: number): void => {
     const el = trackRef.current
@@ -126,29 +131,6 @@ export function Controls(props: Props): JSX.Element {
     onScrubEnd()
   }
 
-  // Wheel over the scrubber zooms / pans the timeline too (non-passive).
-  const wheelState = useRef({ start, len, duration, onZoomAt, onPan })
-  wheelState.current = { start, len, duration, onZoomAt, onPan }
-  useEffect(() => {
-    const el = trackRef.current
-    if (!el) return
-    const onWheel = (e: WheelEvent): void => {
-      const s = wheelState.current
-      if (s.duration <= 0 || s.len <= 0) return
-      e.preventDefault()
-      const r = el.getBoundingClientRect()
-      const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
-      if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        const d = e.deltaX || e.deltaY
-        s.onPan((d / r.width) * s.len)
-      } else {
-        s.onZoomAt(s.start + frac * s.len, e.deltaY)
-      }
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [])
-
   return (
     <div className="controls">
       {!waveformCollapsed && (
@@ -157,8 +139,8 @@ export function Controls(props: Props): JSX.Element {
             peaks={peaks}
             loading={waveformLoading}
             duration={duration}
-            viewStart={start}
-            viewLen={len}
+            viewStart={wstart}
+            viewLen={wlen}
             currentTime={currentTime}
             audioNotes={audioNotes}
             selectedNoteId={selectedNoteId}
@@ -205,6 +187,21 @@ export function Controls(props: Props): JSX.Element {
         onPointerLeave={() => setHoverPct(null)}
       >
         <div className="scrubber-track">
+          {len > 0 &&
+            buffered.map(([a, b], i) => (
+              <div
+                key={i}
+                className="scrubber-buffered"
+                style={{ left: `${(a / len) * 100}%`, width: `${((b - a) / len) * 100}%` }}
+              />
+            ))}
+          {zoomed && len > 0 && (
+            <div
+              className="scrubber-window"
+              style={{ left: `${(wstart / len) * 100}%`, width: `${(wlen / len) * 100}%` }}
+              title="Part shown in the waveform"
+            />
+          )}
           <div className="scrubber-fill" style={{ width: `${pct}%` }} />
           {hoverPct !== null && (
             <div className="scrubber-hover" style={{ left: `${hoverPct}%` }}>

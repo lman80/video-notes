@@ -33,6 +33,8 @@ If you make videos, you spend a lot of time watching a cut and jotting "fix the 
 - 🗂️ **Notes sidebar** — every note shows a thumbnail, timecode, and author, with clickable markers on the timeline. Click to jump back and see the annotation. Collapse the panel when you want a bigger picture.
 - 👤 **Attribution** — set your name once; every note you make is tagged with it, so collaborators know who wrote what.
 - 📤 **Share as plain text** — copy to clipboard or export Markdown/Text. The file reads cleanly *and* has all the data (drawings, audio ranges, authors) embedded, so the other person imports it onto their own copy of the video and sees everything exactly as you left it.
+- 📂 **Open from anywhere** — Finder **Open With → Video Notes**, drop a file on the Dock icon, or `open -a "Video Notes" video.mp4`.
+- 🧾 **Notes saved next to the video** — every change also writes `<video file>.notes.json` beside the video, so an editor (or an AI agent) can read your notes the moment you save them.
 - 💾 **100% local** — your library and notes live in a single JSON file on your computer. Nothing is uploaded anywhere.
 
 ## Supported video formats
@@ -114,6 +116,13 @@ cd video-notes
 npm install        # also downloads the bundled ffmpeg for your OS
 
 npm run dev        # run the app in development
+```
+
+On a Mac, build signed + notarized (unsigned builds get flagged as malware by macOS and deleted):
+
+```bash
+scripts/build-signed-mac.sh            # → dist/mac-arm64/Video Notes.app
+scripts/build-signed-mac.sh --release  # also the dmg
 ```
 
 Build a distributable installer for your current OS:

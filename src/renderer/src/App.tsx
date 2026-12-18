@@ -14,6 +14,16 @@ export default function App(): JSX.Element {
     document.body.dataset.platform = window.api?.platform || ''
   }, [load])
 
+  // Open videos handed to the app from Finder / the Dock / the command line.
+  useEffect(() => {
+    if (!loaded || !window.api?.onOpenPaths) return
+    return window.api.onOpenPaths((paths) => {
+      const added = useStore.getState().addVideosFromPaths(paths)
+      const last = added[added.length - 1]
+      if (last) useStore.getState().openVideo(last.id)
+    })
+  }, [loaded])
+
   if (!loaded) {
     return (
       <div className="boot">
